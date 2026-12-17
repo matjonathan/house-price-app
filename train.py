@@ -1,7 +1,7 @@
 import os
 import joblib
 from sklearn.datasets import fetch_california_housing
-from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, r2_score
 
@@ -14,8 +14,8 @@ def main():
         X, y, test_size=0.2, random_state=42
     )
 
-    print("Training RandomForestRegressor...")
-    model = GradientBoostingClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+    print("Training GradientBoostingRegressor...")
+    model = GradientBoostingRegressor(n_estimators=100, random_state=42)
     model.fit(X_train, y_train)
 
     preds = model.predict(X_test)
