@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>California House Price Estimator</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; color: #1a202c; display: flex; justify-content: center; padding: 2rem; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-width: 540px; width: 100%; }
+        h1 { font-size: 1.4rem; margin-top: 0; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; color: #4a5568; }
+        input { width: 100%; padding: 0.5rem; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; margin-top: 1.5rem; padding: 0.75rem; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        #result { margin-top: 1.25rem; padding: 1rem; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; text-align: center; font-size: 1.2rem; font-weight: bold; display: none; }
+        .links { margin-top: 1rem; text-align: center; font-size: 0.85rem; }
+        .links a { color: #2563eb; text-decoration: none; margin: 0 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>California House Price Estimator</h1>
+        <form id="predictForm">
+            <div class="grid">
+                <div><label>Median Income (10k USD)</label><input type="number" step="any" id="med_inc" value="8.3252" required></div>
+                <div><label>House Age (Years)</label><input type="number" step="any" id="house_age" value="41.0" required></div>
+                <div><label>Avg Rooms</label><input type="number" step="any" id="ave_rooms" value="6.9841" required></div>
+                <div><label>Avg Bedrooms</label><input type="number" step="any" id="ave_bedrms" value="1.0238" required></div>
+                <div><label>Population</label><input type="number" step="any" id="population" value="322.0" required></div>
+                <div><label>Avg Occupancy</label><input type="number" step="any" id="ave_occup" value="2.5556" required></div>
+                <div><label>Latitude</label><input type="number" step="any" id="latitude" value="37.88" required></div>
+                <div><label>Longitude</label><input type="number" step="any" id="longitude" value="-122.23" required></div>
+            </div>
+            <button type="submit">Estimate Value</button>
+        </form>
+        <div id="result"></div>
+        <div class="links">
+            <a href="/docs" target="_blank">Swagger UI (/docs)</a> |
+            <a href="/health" target="_blank">Health Check (/health)</a>
+        </div>
+    </div>
+    <script>
+        document.getElementById("predictForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                med_inc: parseFloat(document.getElementById("med_inc").value),
+                house_age: parseFloat(document.getElementById("house_age").value),
+                ave_rooms: parseFloat(document.getElementById("ave_rooms").value),
+                ave_bedrms: parseFloat(document.getElementById("ave_bedrms").value),
+                population: parseFloat(document.getElementById("population").value),
+                ave_occup: parseFloat(document.getElementById("ave_occup").value),
+                latitude: parseFloat(document.getElementById("latitude").value),
+                longitude: parseFloat(document.getElementById("longitude").value),
+            };
+            const resBox = document.getElementById("result");
+            resBox.style.display = "block";
+            resBox.textContent = "Calculating...";
+            try {
+                const res = await fetch("/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    resBox.textContent = "Error: " + JSON.stringify(data.detail);
+                    return;
+                }
+                resBox.textContent = "Estimated Price: $" + data.predicted_house_price_usd.toLocaleString("en-US", { minimumFractionDigits: 2 });
+            } catch (err) {
+                resBox.textContent = "Request failed: " + err.message;
+            }
+        });
+    </script>
+</body>
+</html>
